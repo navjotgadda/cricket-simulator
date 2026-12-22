@@ -250,93 +250,123 @@ function simulateInnings(battingTeam,bowlingTeam,target,format){
    let weights;
    let baseWicket;
 
- // FORMAT-SPECIFIC SCORING PROFILES
+// ======================================
+// FORMAT-SPECIFIC SCORING PROFILES
+// ======================================
 
 if(format==="T20"){
 
+ // T20: Aggressive batting, moderate wickets.
+
  if(batAbility<=3){
-  weights=[0.52,0.34,0.07,0.01,0.05,0.01];
-  baseWicket=0.085;
+  weights=[0.48,0.32,0.09,0.02,0.07,0.02];
+  baseWicket=0.035;
+
  }else if(batAbility<=5){
-  weights=[0.44,0.36,0.09,0.01,0.09,0.01];
-  baseWicket=0.070;
+  weights=[0.42,0.34,0.10,0.02,0.10,0.02];
+  baseWicket=0.030;
+
  }else if(batAbility<=7){
-  weights=[0.40,0.36,0.10,0.01,0.11,0.02];
-  baseWicket=0.060;
+  weights=[0.38,0.34,0.11,0.02,0.12,0.03];
+  baseWicket=0.025;
+
  }else if(batAbility<=9){
-  weights=[0.32,0.35,0.11,0.01,0.16,0.05];
-  baseWicket=0.048;
+  weights=[0.32,0.34,0.11,0.02,0.15,0.06];
+  baseWicket=0.022;
+
  }else{
-  weights=[0.25,0.33,0.12,0.02,0.18,0.10];
-  baseWicket=0.038;
+  weights=[0.28,0.32,0.12,0.02,0.17,0.09];
+  baseWicket=0.018;
  }
+
 
 }else if(format==="ODI"){
 
- // ODI target: predominantly 4.5-5.5 RPO.
+ // ODI: Controlled batting.
+ // Target: predominantly below 5.75 RPO.
 
  if(batAbility<=3){
-  weights=[0.48,0.34,0.10,0.02,0.05,0.01];
-  baseWicket=0.075;
+  weights=[0.49,0.32,0.10,0.02,0.06,0.01];
+  baseWicket=0.025;
 
  }else if(batAbility<=5){
-  weights=[0.47,0.34,0.10,0.02,0.06,0.01];
-  baseWicket=0.060;
+  weights=[0.47,0.33,0.10,0.02,0.07,0.01];
+  baseWicket=0.022;
 
  }else if(batAbility<=7){
-  weights=[0.46,0.34,0.10,0.02,0.065,0.015];
-  baseWicket=0.045;
+  weights=[0.45,0.33,0.11,0.02,0.075,0.015];
+  baseWicket=0.019;
 
  }else if(batAbility<=9){
-  weights=[0.45,0.34,0.10,0.02,0.075,0.015];
-  baseWicket=0.035;
+  weights=[0.43,0.33,0.11,0.02,0.085,0.025];
+  baseWicket=0.016;
 
  }else{
-  weights=[0.44,0.34,0.10,0.02,0.08,0.02];
-  baseWicket=0.030;
+  weights=[0.41,0.33,0.11,0.02,0.09,0.04];
+  baseWicket=0.014;
  }
+
 
 }else{
 
+ // ======================================
  // TEST CRICKET
- // Target: approximately 2-3.5 RPO.
+ // Target: 2-3.5 RPO
+ // Longer batting survival.
+ // ======================================
 
  weights=[0.65,0.25,0.06,0.005,0.033,0.002];
 
  if(batAbility<=3){
-  baseWicket=0.065;
+  baseWicket=0.022;
+
  }else if(batAbility<=5){
-  baseWicket=0.052;
+  baseWicket=0.019;
+
  }else if(batAbility<=7){
-  baseWicket=0.042;
+  baseWicket=0.016;
+
  }else if(batAbility<=9){
-  baseWicket=0.034;
+  baseWicket=0.013;
+
  }else{
-  baseWicket=0.028;
+  baseWicket=0.011;
  }
 
 }
 
 
+// ======================================
 // WICKET PROBABILITY
+// ======================================
 
 let wicketProbability=clamp(
+
  baseWicket+
- (bowlAbility-7)*0.006-
- (batAbility-7)*0.004,
- 0.015,
- 0.15
+ (bowlAbility-7)*0.003-
+ (batAbility-7)*0.002,
+
+ 0.006,
+ 0.065
+
 );
 
 
+// ======================================
 // BOUNDARY ADJUSTMENT
+// ======================================
 
 if(format!=="Test"){
 
  let boundaryFactor=clamp(
-  1+(batAbility-5)*0.035-(bowlAbility-5)*0.025,
+
+  1+
+  (batAbility-5)*0.035-
+  (bowlAbility-5)*0.025,
+
   0.75,
   1.30
+
  );
 
  weights[0]/=boundaryFactor;
@@ -344,6 +374,8 @@ if(format!=="Test"){
  weights[5]*=boundaryFactor;
 
 }
+
+
 
 
    let runs=0;
