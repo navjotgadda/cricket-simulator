@@ -250,35 +250,100 @@ function simulateInnings(battingTeam,bowlingTeam,target,format){
    let weights;
    let baseWicket;
 
-   // Format-specific scoring profiles. if(format==="T20"){
+ // FORMAT-SPECIFIC SCORING PROFILES
 
-if(batAbility<=3){ weights=[0.52,0.34,0.07,0.01,0.05,0.01]; baseWicket=0.085; }else if(batAbility<=5){ weights=[0.44,0.36,0.09,0.01,0.09,0.01]; baseWicket=0.070; }else if(batAbility<=7){ weights=[0.40,0.36,0.10,0.01,0.11,0.02]; baseWicket=0.060; }else if(batAbility<=9){ weights=[0.32,0.35,0.11,0.01,0.16,0.05]; baseWicket=0.048; }else{ weights=[0.25,0.33,0.12,0.02,0.18,0.10]; baseWicket=0.038; }
+if(format==="T20"){
+
+ if(batAbility<=3){
+  weights=[0.52,0.34,0.07,0.01,0.05,0.01];
+  baseWicket=0.085;
+ }else if(batAbility<=5){
+  weights=[0.44,0.36,0.09,0.01,0.09,0.01];
+  baseWicket=0.070;
+ }else if(batAbility<=7){
+  weights=[0.40,0.36,0.10,0.01,0.11,0.02];
+  baseWicket=0.060;
+ }else if(batAbility<=9){
+  weights=[0.32,0.35,0.11,0.01,0.16,0.05];
+  baseWicket=0.048;
+ }else{
+  weights=[0.25,0.33,0.12,0.02,0.18,0.10];
+  baseWicket=0.038;
+ }
 
 }else if(format==="ODI"){
 
-if(batAbility<=3){ weights=[0.48,0.34,0.09,0.01,0.07,0.01]; baseWicket=0.075; }else if(batAbility<=7){ weights=[0.38,0.35,0.10,0.02,0.13,0.02]; baseWicket=0.045; }else{ weights=[0.30,0.34,0.11,0.02,0.18,0.05]; baseWicket=0.032; }
+ // ODI target: predominantly 4.5-5.5 RPO.
+
+ if(batAbility<=3){
+  weights=[0.48,0.34,0.10,0.02,0.05,0.01];
+  baseWicket=0.075;
+
+ }else if(batAbility<=5){
+  weights=[0.47,0.34,0.10,0.02,0.06,0.01];
+  baseWicket=0.060;
+
+ }else if(batAbility<=7){
+  weights=[0.46,0.34,0.10,0.02,0.065,0.015];
+  baseWicket=0.045;
+
+ }else if(batAbility<=9){
+  weights=[0.45,0.34,0.10,0.02,0.075,0.015];
+  baseWicket=0.035;
+
+ }else{
+  weights=[0.44,0.34,0.10,0.02,0.08,0.02];
+  baseWicket=0.030;
+ }
 
 }else{
 
-// TEST CRICKET // Same scoring probabilities for every batting rating. // Attributes influence batting average through dismissal probability.
+ // TEST CRICKET
+ // Target: approximately 2-3.5 RPO.
 
-weights=[0.65,0.25,0.06,0.005,0.033,0.002];
+ weights=[0.65,0.25,0.06,0.005,0.033,0.002];
 
-if(batAbility<=3){ baseWicket=0.065; }else if(batAbility<=5){ baseWicket=0.052; }else if(batAbility<=7){ baseWicket=0.042; }else if(batAbility<=9){ baseWicket=0.034; }else{ baseWicket=0.028; }
+ if(batAbility<=3){
+  baseWicket=0.065;
+ }else if(batAbility<=5){
+  baseWicket=0.052;
+ }else if(batAbility<=7){
+  baseWicket=0.042;
+ }else if(batAbility<=9){
+  baseWicket=0.034;
+ }else{
+  baseWicket=0.028;
+ }
 
 }
 
-let wicketProbability=clamp( baseWicket+ (bowlAbility-7)*0.006- (batAbility-7)*0.004, 0.015, 0.15 );
 
-// Boundary adjustment applies ONLY to T20 and ODI. if(format!=="Test"){
+// WICKET PROBABILITY
 
-let boundaryFactor=clamp( 1+(batAbility-5)*0.07-(bowlAbility-5)*0.04, 0.65, 1.45 );
+let wicketProbability=clamp(
+ baseWicket+
+ (bowlAbility-7)*0.006-
+ (batAbility-7)*0.004,
+ 0.015,
+ 0.15
+);
 
-weights[0]/=boundaryFactor; weights[4]=boundaryFactor; weights[5]=boundaryFactor;
+
+// BOUNDARY ADJUSTMENT
+
+if(format!=="Test"){
+
+ let boundaryFactor=clamp(
+  1+(batAbility-5)*0.035-(bowlAbility-5)*0.025,
+  0.75,
+  1.30
+ );
+
+ weights[0]/=boundaryFactor;
+ weights[4]*=boundaryFactor;
+ weights[5]*=boundaryFactor;
 
 }
-
-let total=weights.reduce((a,b)=>a+b,0); weights=weights.map(x=>x/total);
 
 
    let runs=0;
